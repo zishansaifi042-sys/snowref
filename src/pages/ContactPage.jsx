@@ -12,7 +12,8 @@ const INITIAL_CONTACT = {
   address: "",
   subject: "AC Service / Maintenance",
   preferredSlot: "Call Back ASAP",
-  notes: ""
+  notes: "",
+  honeypot: ""
 };
 
 export function ContactPage() {
@@ -40,7 +41,8 @@ export function ContactPage() {
         pincode: form.pincode,
         serviceInterest: form.subject,
         preferredSlot: form.preferredSlot,
-        notes: form.notes
+        notes: form.notes,
+        honeypot: form.honeypot
       });
       setSavedRecord(record);
       setForm(INITIAL_CONTACT);
@@ -70,9 +72,6 @@ export function ContactPage() {
               <a href={`tel:${brand.phoneHref}`} className="btn btn-primary">
                 {brand.phoneDisplay}
               </a>
-              <Link to="/leads" className="btn btn-secondary btn-sm">
-                Staff Leads Portal
-              </Link>
             </div>
           </div>
         </div>
@@ -151,6 +150,16 @@ export function ContactPage() {
               </p>
 
               <form className="form-stack" onSubmit={handleSubmit}>
+                <input
+                  type="text"
+                  name="company"
+                  value={form.honeypot}
+                  onChange={handleChange("honeypot")}
+                  tabIndex={-1}
+                  autoComplete="off"
+                  aria-hidden="true"
+                  style={{ position: "absolute", left: "-9999px", width: "1px", height: "1px", opacity: 0 }}
+                />
                 <div className="form-row-2">
                   <div>
                     <label className="form-label" htmlFor="c-name">
@@ -161,6 +170,7 @@ export function ContactPage() {
                       type="text"
                       className="form-control"
                       placeholder="Your Name"
+                      maxLength={120}
                       value={form.name}
                       onChange={handleChange("name")}
                       required
@@ -176,6 +186,7 @@ export function ContactPage() {
                       className="form-control"
                       placeholder="10-digit Mobile"
                       pattern="[0-9\+\s\-]{10,15}"
+                      maxLength={20}
                       value={form.mobile}
                       onChange={handleChange("mobile")}
                       required
@@ -193,6 +204,7 @@ export function ContactPage() {
                       type="email"
                       className="form-control"
                       placeholder="you@example.com"
+                      maxLength={160}
                       value={form.email}
                       onChange={handleChange("email")}
                     />
@@ -224,6 +236,7 @@ export function ContactPage() {
                     type="text"
                     className="form-control"
                     placeholder="Flat / House No., Locality, Landmark"
+                    maxLength={350}
                     value={form.address}
                     onChange={handleChange("address")}
                   />
@@ -277,6 +290,7 @@ export function ContactPage() {
                     id="c-notes"
                     className="form-control"
                     placeholder="Tell us your AC model, issue, or number of units..."
+                    maxLength={1500}
                     value={form.notes}
                     onChange={handleChange("notes")}
                     required
@@ -309,9 +323,6 @@ export function ContactPage() {
                       >
                         <MessageCircle size={14} /> Chat on WhatsApp
                       </a>
-                      <Link to="/leads" className="btn btn-ghost btn-sm">
-                        Open Saved Leads
-                      </Link>
                     </div>
                   </div>
                 )}

@@ -12,7 +12,8 @@ const INITIAL_HERO_FORM = {
   pincode: "",
   serviceInterest: "AC Service / Maintenance",
   preferredSlot: "Call Back ASAP",
-  notes: ""
+  notes: "",
+  honeypot: ""
 };
 
 export function HomePage() {
@@ -39,7 +40,8 @@ export function HomePage() {
         pincode: heroForm.pincode,
         serviceInterest: heroForm.serviceInterest,
         preferredSlot: heroForm.preferredSlot,
-        notes: heroForm.notes
+        notes: heroForm.notes,
+        honeypot: heroForm.honeypot
       });
       setSavedTicket(record);
       setHeroForm(INITIAL_HERO_FORM);
@@ -175,11 +177,22 @@ export function HomePage() {
                   </div>
 
                   <form className="form-stack" onSubmit={handleSubmit}>
+                    <input
+                      type="text"
+                      name="website"
+                      value={heroForm.honeypot}
+                      onChange={handleChange("honeypot")}
+                      tabIndex={-1}
+                      autoComplete="off"
+                      aria-hidden="true"
+                      style={{ position: "absolute", left: "-9999px", width: "1px", height: "1px", opacity: 0 }}
+                    />
                     <div className="input-wrap">
                       <input
                         type="text"
                         className="form-control"
                         placeholder="Your Full Name *"
+                        maxLength={120}
                         value={heroForm.name}
                         onChange={handleChange("name")}
                         required
@@ -193,6 +206,7 @@ export function HomePage() {
                         className="form-control"
                         placeholder="Mobile Number *"
                         pattern="[0-9\+\s\-]{10,15}"
+                        maxLength={20}
                         value={heroForm.mobile}
                         onChange={handleChange("mobile")}
                         required
@@ -206,6 +220,7 @@ export function HomePage() {
                           type="email"
                           className="form-control"
                           placeholder="Email (Optional)"
+                          maxLength={160}
                           value={heroForm.email}
                           onChange={handleChange("email")}
                         />
@@ -258,6 +273,7 @@ export function HomePage() {
                     <textarea
                       className="form-control"
                       placeholder="Write your AC issue, model, or service query..."
+                      maxLength={1500}
                       value={heroForm.notes}
                       onChange={handleChange("notes")}
                     />
@@ -294,9 +310,6 @@ export function HomePage() {
                         >
                           <MessageCircle size={14} /> Send on WhatsApp
                         </a>
-                        <Link to="/leads" className="btn btn-ghost btn-sm">
-                          View Saved Leads
-                        </Link>
                       </div>
                     </div>
                   )}

@@ -9,7 +9,8 @@ const INITIAL_CALLBACK = {
   pincode: "",
   serviceInterest: "AC Service / Maintenance",
   preferredSlot: "Call Back ASAP",
-  notes: ""
+  notes: "",
+  honeypot: ""
 };
 
 export function CallbackModal() {
@@ -45,7 +46,8 @@ export function CallbackModal() {
         pincode: form.pincode,
         serviceInterest: form.serviceInterest,
         preferredSlot: form.preferredSlot,
-        notes: form.notes
+        notes: form.notes,
+        honeypot: form.honeypot
       });
       setSavedTicket(record);
       setForm(INITIAL_CALLBACK);
@@ -101,11 +103,22 @@ export function CallbackModal() {
         </div>
 
         <form className="form-stack" onSubmit={handleSubmit}>
+          <input
+            type="text"
+            name="website"
+            value={form.honeypot}
+            onChange={handleChange("honeypot")}
+            tabIndex={-1}
+            autoComplete="off"
+            aria-hidden="true"
+            style={{ position: "absolute", left: "-9999px", width: "1px", height: "1px", opacity: 0 }}
+          />
           <div className="input-wrap">
             <input
               type="text"
               className="form-control"
               placeholder="Your Full Name *"
+              maxLength={120}
               value={form.name}
               onChange={handleChange("name")}
               required
@@ -120,6 +133,7 @@ export function CallbackModal() {
               className="form-control"
               placeholder="Mobile Number *"
               pattern="[0-9\+\s\-]{10,15}"
+              maxLength={20}
               value={form.mobile}
               onChange={handleChange("mobile")}
               required
@@ -133,6 +147,7 @@ export function CallbackModal() {
                 type="email"
                 className="form-control"
                 placeholder="Email (Optional)"
+                maxLength={160}
                 value={form.email}
                 onChange={handleChange("email")}
               />
@@ -185,6 +200,7 @@ export function CallbackModal() {
           <textarea
             className="form-control"
             placeholder="Write your AC issue, model, or service query..."
+            maxLength={1500}
             value={form.notes}
             onChange={handleChange("notes")}
           />

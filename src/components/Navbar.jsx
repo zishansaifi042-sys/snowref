@@ -123,9 +123,6 @@ export function Navbar() {
                 {item.label}
               </NavLink>
             ))}
-            <NavLink to="/leads" onClick={() => setMobileOpen(false)}>
-              Saved Inquiries (Staff)
-            </NavLink>
           </nav>
 
           <div style={{ marginTop: "auto", display: "flex", flexDirection: "column", gap: "0.65rem" }}>

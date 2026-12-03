@@ -14,7 +14,8 @@ const INITIAL_FORM = {
   address: "",
   pincode: "",
   preferredSlot: "Urgent / Today",
-  notes: ""
+  notes: "",
+  honeypot: ""
 };
 
 export function CartCheckoutPanel() {
@@ -46,7 +47,8 @@ export function CartCheckoutPanel() {
     preferredSlot: form.preferredSlot,
     notes: form.notes,
     items: cart,
-    estimatedTotal: cartTotals.subtotal
+    estimatedTotal: cartTotals.subtotal,
+    honeypot: form.honeypot
   });
 
   const handleSubmit = async (e) => {
@@ -177,11 +179,22 @@ export function CartCheckoutPanel() {
         </div>
 
         <form className="form-stack" onSubmit={handleSubmit}>
+          <input
+            type="text"
+            name="website"
+            value={form.honeypot}
+            onChange={handleFieldChange("honeypot")}
+            tabIndex={-1}
+            autoComplete="off"
+            aria-hidden="true"
+            style={{ position: "absolute", left: "-9999px", width: "1px", height: "1px", opacity: 0 }}
+          />
           <div className="form-row-2">
             <input
               type="text"
               className="form-control"
               placeholder="Full Name *"
+              maxLength={120}
               value={form.name}
               onChange={handleFieldChange("name")}
               required
@@ -191,6 +204,7 @@ export function CartCheckoutPanel() {
               className="form-control"
               placeholder="Mobile Number *"
               pattern="[0-9\+\s\-]{10,15}"
+              maxLength={20}
               value={form.mobile}
               onChange={handleFieldChange("mobile")}
               required
@@ -201,6 +215,7 @@ export function CartCheckoutPanel() {
             type="text"
             className="form-control"
             placeholder="House / Flat No., Street, Landmark *"
+            maxLength={350}
             value={form.address}
             onChange={handleFieldChange("address")}
             required
@@ -234,6 +249,7 @@ export function CartCheckoutPanel() {
           <textarea
             className="form-control"
             placeholder="AC brand, split/window details, or any issue query..."
+            maxLength={1500}
             value={form.notes}
             onChange={handleFieldChange("notes")}
           />
@@ -275,9 +291,6 @@ export function CartCheckoutPanel() {
                 >
                   <MessageCircle size={14} /> Send on WhatsApp
                 </a>
-                <Link to="/leads" className="btn btn-ghost btn-sm">
-                  View Saved Leads →
-                </Link>
               </div>
             </div>
           )}

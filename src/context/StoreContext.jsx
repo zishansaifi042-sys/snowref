@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { BUSINESS_CONFIG } from "../config/businessConfig";
 import { SERVICES_CATALOG, USED_ACS_CATALOG } from "../data/catalog";
 import { supabase } from "../lib/supabaseClient";
@@ -6,6 +6,13 @@ import { supabase } from "../lib/supabaseClient";
 const StoreContext = createContext(null);
 
 const { brand: BRAND, storageKeys: KEYS, webhook: WEBHOOK } = BUSINESS_CONFIG;
+
+function sanitizeText(value, maxLen, allowNewlines = false) {
+  const cleaned = String(value ?? "")
+    .replace(allowNewlines ? /[\u0000-\u0009\u000B-\u001F\u007F]/g : /[\u0000-\u001F\u007F]/g, "")
+    .trim();
+  return cleaned.slice(0, maxLen);
+}
 
 function readStorage(key, fallback) {
   try {
@@ -71,6 +78,7 @@ export function StoreProvider({ children }) {
   const [activeUsedAcId, setActiveUsedAcId] = useState(null);
   const [badgeBumpTick, setBadgeBumpTick] = useState(0);
   const [toasts, setToasts] = useState([]);
+  const lastSubmitAtRef = useRef(0);
 
   useEffect(() => writeStorage(KEYS.cart, cart), [cart]);
   useEffect(() => writeStorage(KEYS.leads, leads), [leads]);
@@ -188,25 +196,46 @@ export function StoreProvider({ children }) {
   const saveLead = useCallback(async (payload) => {
     const suffix = Math.random().toString(36).slice(2, 5).toUpperCase();
     const ticketId = `SR-${String(Date.now()).slice(-6)}-${suffix}`;
+
+    const safeStatus = payload.status === "Weekend Follow-up" ? "Weekend Follow-up" : "New";
+    const safeItems = Array.isArray(payload.items)
+      ? payload.items.slice(0, 50).map((it) => ({
+          id: sanitizeText(it?.id, 60),
+          type: sanitizeText(it?.type, 20),
+          title: sanitizeText(it?.title, 160),
+          price: Math.max(0, Number(it?.price) || 0),
+          qty: Math.max(1, Math.min(999, Math.round(Number(it?.qty) || 1)))
+        }))
+      : [];
+
     const record = {
       ticketId,
       createdAt: new Date().toISOString(),
-      source: payload.source || "Website",
-      status: payload.status || "New",
-      name: (payload.name || "").trim(),
-      mobile: (payload.mobile || "").trim(),
-      email: (payload.email || "").trim(),
-      address: (payload.address || "").trim(),
-      pincode: (payload.pincode || "").trim(),
-      serviceInterest: (payload.serviceInterest || "").trim(),
-      preferredSlot: (payload.preferredSlot || "").trim(),
-      notes: (payload.notes || "").trim(),
-      items: Array.isArray(payload.items) ? payload.items : [],
-      estimatedTotal: Number(payload.estimatedTotal) || 0,
+      source: sanitizeText(payload.source || "Website", 80) || "Website",
+      status: safeStatus,
+      name: sanitizeText(payload.name, 120),
+      mobile: sanitizeText(payload.mobile, 25),
+      email: sanitizeText(payload.email, 160),
+      address: sanitizeText(payload.address, 400),
+      pincode: sanitizeText(payload.pincode, 12),
+      serviceInterest: sanitizeText(payload.serviceInterest, 160),
+      preferredSlot: sanitizeText(payload.preferredSlot, 80),
+      notes: sanitizeText(payload.notes, 2000, true),
+      items: safeItems,
+      estimatedTotal: Math.max(0, Math.min(10000000, Number(payload.estimatedTotal) || 0)),
       syncedToSupabase: false
     };
 
-    if (supabase) {
+    // Silently ignore obvious honeypot bot submissions
+    if (payload.honeypot) {
+      return record;
+    }
+
+    const now = Date.now();
+    const isRapidDuplicate = now - lastSubmitAtRef.current < 2500;
+    lastSubmitAtRef.current = now;
+
+    if (supabase && !isRapidDuplicate && record.name.length > 0 && record.mobile.length >= 6) {
       try {
         const { error } = await supabase.from("inquiries").insert([
           {
@@ -236,7 +265,7 @@ export function StoreProvider({ children }) {
       }
     }
 
-    setLeads((prev) => [record, ...prev]);
+    setLeads((prev) => [record, ...prev].slice(0, 100));
 
     if (WEBHOOK?.endpointUrl) {
       fetch(WEBHOOK.endpointUrl, {
