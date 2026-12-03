@@ -52,6 +52,8 @@ export function Footer() {
               <li><Link to="/used-acs">Refurbished Used ACs</Link></li>
               <li><Link to="/about">About Snow Ref</Link></li>
               <li><Link to="/contact">Contact Us</Link></li>
+              <li><Link to="/privacy-policy">Privacy Policy</Link></li>
+              <li><Link to="/terms">Terms of Service</Link></li>
             </ul>
           </div>
 
@@ -59,6 +61,11 @@ export function Footer() {
             <h3 className="footer-heading">Workshop &amp; Hours</h3>
             <p style={{ color: "var(--text-muted)", fontSize: "0.86rem", lineHeight: 1.6 }}>
               {brand.address}
+            </p>
+            <p style={{ fontSize: "0.85rem", marginTop: "0.45rem" }}>
+              <a href={`mailto:${brand.email}`} style={{ color: "var(--brand-cyan)" }}>
+                {brand.email}
+              </a>
             </p>
             <p style={{ color: "var(--text-secondary)", fontSize: "0.85rem", marginTop: "0.6rem", fontWeight: 600 }}>
               {brand.serviceHours}

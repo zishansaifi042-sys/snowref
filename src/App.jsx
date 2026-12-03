@@ -14,11 +14,29 @@ import { UsedAcsPage } from "./pages/UsedAcsPage";
 import { AboutPage } from "./pages/AboutPage";
 import { ContactPage } from "./pages/ContactPage";
 import { LeadsPage } from "./pages/LeadsPage";
+import { PrivacyPolicyPage } from "./pages/PrivacyPolicyPage";
+import { TermsPage } from "./pages/TermsPage";
+
+const PAGE_TITLES = {
+  "/": "Snow Ref — Aapke AC ka Dost! | AC Service, Repair & HVAC Jaipur Since 1995",
+  "/services": "AC Services, Copper Piping & LPG Gas Piping | Snow Ref Jaipur",
+  "/used-acs": "Certified Refurbished Used ACs | Snow Ref Jaipur",
+  "/about": "About Snow Ref — Serving Jaipur Since 1995",
+  "/contact": "Contact Snow Ref | 24×7 AC Service & Emergency Helpline Jaipur",
+  "/privacy-policy": "Privacy Policy | Snow Ref",
+  "/terms": "Terms of Service | Snow Ref"
+};
 
 function ScrollManager() {
   const { pathname, hash } = useLocation();
 
   useEffect(() => {
+    document.title = PAGE_TITLES[pathname] || PAGE_TITLES["/"];
+    const canonical = document.querySelector('link[rel="canonical"]');
+    if (canonical) {
+      canonical.setAttribute("href", `https://snowref.net${pathname === "/" ? "/" : pathname}`);
+    }
+
     if (hash) {
       const target = document.getElementById(hash.slice(1));
       if (target) {
@@ -46,6 +64,8 @@ export function App() {
           <Route path="/about" element={<AboutPage />} />
           <Route path="/contact" element={<ContactPage />} />
           <Route path="/leads" element={<LeadsPage />} />
+          <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
+          <Route path="/terms" element={<TermsPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
