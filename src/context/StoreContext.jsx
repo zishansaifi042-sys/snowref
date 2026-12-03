@@ -61,50 +61,21 @@ export function formatLeadWhatsAppMessage(record) {
   return lines.join("\n");
 }
 
-function compressImageFile(file) {
-  return new Promise((resolve) => {
-    const reader = new FileReader();
-    reader.onload = (ev) => {
-      const img = new Image();
-      img.onload = () => {
-        const maxW = 860;
-        const scale = img.width > maxW ? maxW / img.width : 1;
-        const canvas = document.createElement("canvas");
-        canvas.width = Math.round(img.width * scale);
-        canvas.height = Math.round(img.height * scale);
-        const ctx = canvas.getContext("2d");
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        resolve(canvas.toDataURL("image/jpeg", 0.76));
-      };
-      img.src = ev.target.result;
-    };
-    reader.readAsDataURL(file);
-  });
-}
-
 export function StoreProvider({ children }) {
   const [cart, setCart] = useState(() => readStorage(KEYS.cart, []));
   const [leads, setLeads] = useState(() => readStorage(KEYS.leads, []));
-  const [usedAcOverrides, setUsedAcOverrides] = useState(() => readStorage(KEYS.usedAcOverrides, {}));
 
   const [isCartDrawerOpen, setIsCartDrawerOpen] = useState(false);
   const [isCallbackModalOpen, setIsCallbackModalOpen] = useState(false);
   const [activeServiceId, setActiveServiceId] = useState(null);
   const [activeUsedAcId, setActiveUsedAcId] = useState(null);
-  const [ownerMode, setOwnerMode] = useState(false);
   const [badgeBumpTick, setBadgeBumpTick] = useState(0);
   const [toasts, setToasts] = useState([]);
 
   useEffect(() => writeStorage(KEYS.cart, cart), [cart]);
   useEffect(() => writeStorage(KEYS.leads, leads), [leads]);
-  useEffect(() => writeStorage(KEYS.usedAcOverrides, usedAcOverrides), [usedAcOverrides]);
 
-  const usedACs = useMemo(() => {
-    return USED_ACS_CATALOG.map((item) => {
-      const ov = usedAcOverrides[item.id];
-      return ov ? { ...item, ...ov } : item;
-    });
-  }, [usedAcOverrides]);
+  const usedACs = USED_ACS_CATALOG;
 
   const activeServiceModal = useMemo(
     () => SERVICES_CATALOG.find((s) => s.id === activeServiceId) || null,
@@ -290,36 +261,6 @@ export function StoreProvider({ children }) {
     setLeads((prev) => prev.filter((l) => l.ticketId !== ticketId));
   }, []);
 
-  const uploadUsedAcPhotos = useCallback(
-    async (unitId, fileList) => {
-      const files = Array.from(fileList || []).slice(0, 4);
-      if (!files.length) return;
-      const encoded = await Promise.all(files.map(compressImageFile));
-      setUsedAcOverrides((prev) => ({
-        ...prev,
-        [unitId]: { ...(prev[unitId] || {}), images: encoded.filter(Boolean) }
-      }));
-      showToast("Photos Added", `${files.length} photo(s) saved to this AC slot.`);
-    },
-    [showToast]
-  );
-
-  const resetUsedAcPhotos = useCallback(
-    (unitId) => {
-      setUsedAcOverrides((prev) => {
-        const next = { ...prev };
-        if (next[unitId]) {
-          const copy = { ...next[unitId] };
-          delete copy.images;
-          next[unitId] = copy;
-        }
-        return next;
-      });
-      showToast("Slot Reset", "Returned to empty photo placeholder.");
-    },
-    [showToast]
-  );
-
   const closeAllOverlays = useCallback(() => {
     setIsCartDrawerOpen(false);
     setIsCallbackModalOpen(false);
@@ -350,10 +291,6 @@ export function StoreProvider({ children }) {
     saveLead,
     updateLeadStatus,
     deleteLead,
-    ownerMode,
-    setOwnerMode,
-    uploadUsedAcPhotos,
-    resetUsedAcPhotos,
     isCartDrawerOpen,
     openCartDrawer: () => setIsCartDrawerOpen(true),
     closeCartDrawer: () => setIsCartDrawerOpen(false),

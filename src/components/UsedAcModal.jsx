@@ -1,18 +1,12 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Camera, Check, X } from "lucide-react";
 import { formatINR, useStore } from "../context/StoreContext";
 import { CartStepper } from "./CartStepper";
 
 export function UsedAcModal() {
-  const {
-    activeUsedAcModal,
-    closeUsedAcModal,
-    uploadUsedAcPhotos,
-    resetUsedAcPhotos
-  } = useStore();
+  const { activeUsedAcModal, closeUsedAcModal } = useStore();
 
   const [activeImgIdx, setActiveImgIdx] = useState(0);
-  const fileRef = useRef(null);
 
   useEffect(() => {
     setActiveImgIdx(0);
@@ -45,18 +39,6 @@ export function UsedAcModal() {
       }}
     >
       <div className="modal-box" role="dialog" aria-modal="true" aria-label={unit.title}>
-        <input
-          ref={fileRef}
-          type="file"
-          accept="image/*"
-          multiple
-          hidden
-          onChange={(e) => {
-            uploadUsedAcPhotos(unit.id, e.target.files);
-            e.target.value = "";
-          }}
-        />
-
         <div className="modal-header">
           <div>
             <span className="section-kicker" style={{ marginBottom: "0.4rem" }}>
@@ -90,53 +72,26 @@ export function UsedAcModal() {
                     {unit.title} — {slotTitles[activeImgIdx] || `Angle ${activeImgIdx + 1}`}
                   </div>
                   <div className="empty-slot-sub">
-                    Ready for photo upload ({activeImgIdx + 1} of 4)
+                    Contact us on WhatsApp or call for live unit photos
                   </div>
                 </div>
               )}
             </div>
 
-            <div className="gallery-thumbs">
-              {slotTitles.map((label, i) => {
-                const thumbImg = images[i];
-                return (
+            {images.length > 1 && (
+              <div className="gallery-thumbs">
+                {images.map((thumbImg, i) => (
                   <button
-                    key={label}
+                    key={thumbImg}
                     type="button"
                     className={`gallery-thumb-btn${activeImgIdx === i ? " active" : ""}`}
                     onClick={() => setActiveImgIdx(i)}
                   >
-                    {thumbImg ? (
-                      <img src={thumbImg} alt={label} />
-                    ) : (
-                      <>
-                        <Camera size={16} />
-                        <span style={{ marginTop: "3px" }}>{label.split(" ")[0]}</span>
-                      </>
-                    )}
+                    <img src={thumbImg} alt={slotTitles[i] || `Angle ${i + 1}`} />
                   </button>
-                );
-              })}
-            </div>
-
-            <div style={{ marginTop: "0.85rem", display: "flex", gap: "0.5rem", flexWrap: "wrap", alignItems: "center" }}>
-              <button
-                type="button"
-                className="btn btn-secondary btn-sm"
-                onClick={() => fileRef.current?.click()}
-              >
-                <Camera size={15} /> Upload Photo(s) to This Slot
-              </button>
-              {images.length > 0 && (
-                <button
-                  type="button"
-                  className="btn btn-ghost btn-sm"
-                  onClick={() => resetUsedAcPhotos(unit.id)}
-                >
-                  Reset Photos
-                </button>
-              )}
-            </div>
+                ))}
+              </div>
+            )}
           </div>
 
           <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>

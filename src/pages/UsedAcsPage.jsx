@@ -13,7 +13,7 @@ const USED_FILTERS = [
 ];
 
 export function UsedAcsPage() {
-  const { usedACs, ownerMode, setOwnerMode } = useStore();
+  const { usedACs } = useStore();
   const [activeCat, setActiveCat] = useState("all");
 
   const filtered = usedACs.filter((u) => activeCat === "all" || u.category === activeCat);
@@ -33,13 +33,6 @@ export function UsedAcsPage() {
               </p>
             </div>
             <div style={{ display: "flex", flexDirection: "column", gap: "0.55rem", position: "relative", zIndex: 2 }}>
-              <button
-                type="button"
-                className={`btn btn-sm ${ownerMode ? "btn-primary" : "btn-secondary"}`}
-                onClick={() => setOwnerMode((v) => !v)}
-              >
-                {ownerMode ? "✓ Owner Photo Mode Active" : "Owner Mode: Upload Photos to Slots"}
-              </button>
               <a href="#cart-section" className="btn btn-primary btn-sm">
                 Go to Cart &amp; Checkout ↓
               </a>

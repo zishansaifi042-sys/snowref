@@ -1,31 +1,14 @@
-import React, { useRef } from "react";
+import React from "react";
 import { Camera } from "lucide-react";
 import { formatINR, useStore } from "../context/StoreContext";
 import { CartStepper } from "./CartStepper";
 
 export function UsedAcCard({ unit }) {
-  const { ownerMode, openUsedAcModal, uploadUsedAcPhotos } = useStore();
-  const fileInputRef = useRef(null);
+  const { openUsedAcModal } = useStore();
   const hasPhotos = Array.isArray(unit.images) && unit.images.length > 0;
-
-  const triggerUpload = () => {
-    fileInputRef.current?.click();
-  };
 
   return (
     <article className="used-card">
-      <input
-        ref={fileInputRef}
-        type="file"
-        accept="image/*"
-        multiple
-        hidden
-        onChange={(e) => {
-          uploadUsedAcPhotos(unit.id, e.target.files);
-          e.target.value = "";
-        }}
-      />
-
       {hasPhotos ? (
         <div className="used-photo-slot">
           <img className="used-real-photo" src={unit.images[0]} alt={unit.title} />
@@ -42,15 +25,7 @@ export function UsedAcCard({ unit }) {
             <div className="empty-slot-icon">
               <Camera size={21} />
             </div>
-            <div className="empty-slot-title">Add Second-Hand AC Photo</div>
-            <div className="empty-slot-sub">
-              Upload photos in Owner Mode or add to public/assets/used-ac/
-            </div>
-            {ownerMode && (
-              <button type="button" className="owner-upload-btn" onClick={triggerUpload}>
-                + Upload Photos
-              </button>
-            )}
+            <div className="empty-slot-title">Photo Coming Soon</div>
           </div>
         </div>
       )}
@@ -58,11 +33,6 @@ export function UsedAcCard({ unit }) {
       <div className="used-body">
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.5rem" }}>
           <span className="used-brand">{unit.brand}</span>
-          {ownerMode && hasPhotos && (
-            <button type="button" className="owner-upload-btn" onClick={triggerUpload}>
-              Edit Photos
-            </button>
-          )}
         </div>
 
         <h3 className="service-title">{unit.title}</h3>

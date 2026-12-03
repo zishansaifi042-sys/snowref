@@ -238,8 +238,7 @@ export const SERVICES_CATALOG = [
 
 /**
  * Certified Second-Hand Used ACs Inventory
- * Drop photos inside `public/assets/used-ac/` and list paths in `images: []`,
- * or upload directly in the browser via Owner Mode.
+ * Drop photos inside `public/assets/used-ac/` and list paths in `images: []`.
  */
 export const USED_ACS_CATALOG = [
   {
